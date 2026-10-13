@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CadPazarı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: siyah zemin, sol hizalı hero + sağda teknik çizim; altında katalog tablosu ve iki sütunlu kurumsal/premium bölümü */
+:root {
+  --bg: #050607;
+  --surface: #0d0f12;
+  --line: #1d2228;
+  --fg: #eef1f4;
+  --muted: #8b96a3;
+  --accent: #8fd3e8;
+  --accent-ink: #04141a;
+  --ok: #7fd6a3;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-inline: 20px;
+  padding-block: 0;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { max-width: 1160px; margin-inline: auto; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.logo { font-family: var(--f-display); font-weight: 700; font-size: 1.5rem; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.logo i { width: 14px; height: 14px; border: 2px solid var(--accent); display: inline-block; transform: rotate(45deg); }
+.nav { display: flex; gap: 22px; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
+.nav a { text-decoration: none; }
+.nav a:hover { color: var(--fg); }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px; align-items: center; padding-block: 72px 80px; }
+.eyebrow { font-family: var(--f-mono); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 20px; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(2.6rem, 6.4vw, 5rem); line-height: 1.02; letter-spacing: -.005em; margin: 0 0 24px; text-wrap: balance; }
+.sub { font-size: 1.15rem; color: #c3cad2; max-width: 56ch; margin: 0 0 32px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 13px 22px; font-weight: 600; font-size: .95rem; text-decoration: none; border: 1px solid var(--accent); border-radius: 2px; transition: background .15s, color .15s; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: #b2e3f2; }
+.btn.ghost { color: var(--accent); }
+.btn.ghost:hover { background: rgba(143, 211, 232, .1); }
+.drawing { border: 1px solid var(--line); background: var(--surface); padding: 12px; }
+.drawing svg { display: block; width: 100%; height: auto; }
+.drawing figcaption { font-family: var(--f-mono); font-size: .72rem; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 4px 2px; }
+
+/* formats */
+.formats { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; border-block: 1px solid var(--line); padding-block: 18px; font-family: var(--f-mono); font-size: .85rem; color: var(--muted); }
+.formats strong { color: var(--fg); font-weight: 500; letter-spacing: .08em; }
+.formats span.lbl { text-transform: uppercase; letter-spacing: .14em; font-size: .72rem; }
+
+/* sections */
+section { padding-block: 84px 0; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; margin: 0 0 12px; text-wrap: balance; }
+.lead { color: var(--muted); max-width: 60ch; margin: 0 0 32px; }
+.head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+
+.filters { display: flex; gap: 8px; margin-bottom: 32px; flex-wrap: wrap; }
+.chip { font: inherit; font-size: .85rem; color: var(--muted); background: transparent; border: 1px solid var(--line); padding: 7px 14px; cursor: pointer; border-radius: 2px; }
+.chip:hover { color: var(--fg); border-color: #333c46; }
+.chip[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: .92rem; }
+th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-family: var(--f-mono); font-weight: 400; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #12151a; }
+td.mono { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); }
+.tag { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .06em; padding: 3px 9px; border: 1px solid var(--line); border-radius: 2px; white-space: nowrap; }
+.tag.free { color: var(--ok); border-color: rgba(127, 214, 163, .35); }
+.tag.prem { color: var(--accent); border-color: rgba(143, 211, 232, .4); }
+.note { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); margin: 14px 0 0; }
+.empty { padding: 28px 18px; color: var(--muted); }
+
+/* categories */
+.cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 64px; }
+.cat { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); padding: 26px 12px 22px; display: flex; flex-direction: column; align-items: center; gap: 18px; cursor: pointer; text-align: center; border-radius: 2px; transition: border-color .15s, background .15s; }
+.cat:hover { border-color: #333c46; background: #12151a; }
+.cat[aria-pressed="true"] { border-color: var(--accent); background: #0f1a1e; }
+.ico svg { display: block; width: 76px; height: 76px; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.nm { font-family: var(--f-display); font-weight: 600; font-size: 1.3rem; line-height: 1.15; text-wrap: balance; }
+.sub-h { font-family: var(--f-display); font-weight: 600; font-size: 1.7rem; margin: 0 0 6px; scroll-margin-top: 24px; }
+@media (min-width: 900px) { .cats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+
+/* plans */
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 20px; }
+.plan { border: 1px solid var(--line); background: var(--surface); padding: 32px; min-width: 0; }
+.plan.hl { border-color: rgba(143, 211, 232, .45); }
+.plan h3 { font-family: var(--f-display); font-weight: 600; font-size: 1.8rem; margin: 0 0 8px; }
+.plan p { color: var(--muted); margin: 0 0 22px; }
+.plan ul { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 10px; }
+.plan li { padding-left: 22px; position: relative; font-size: .95rem; }
+.plan li::before { content: ""; position: absolute; left: 0; top: .62em; width: 10px; height: 1px; background: var(--accent); }
+
+/* contact */
+.contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; border-top: 1px solid var(--line); padding-top: 28px; margin-top: 8px; }
+.contact dt { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.contact dd { margin: 0; overflow-wrap: anywhere; user-select: all; }
+
+footer { margin-top: 84px; border-top: 1px solid var(--line); padding-block: 28px; color: var(--muted); font-size: .85rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 48px 56px; gap: 36px; }
+  section { padding-block: 64px 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dash { animation: flow 14s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -120; } }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#"><i></i>CadPazarı</a>
+    <nav class="nav" aria-label="Ana menü">
+      <a href="#katalog">Katalog</a>
+      <a href="#kurumsal">Kurumsal mağaza</a>
+      <a href="#premium">Premium</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Onaylı CAD · Mühendislik dosyaları</p>
+        <h1>Türkiye’nin Lider Firmalarından Onaylı CAD Modelleri ve Mühendislik Dosyaları</h1>
+        <p class="sub">Binlerce endüstriyel parçayı hemen indirin, projelerinize hız katın. Firmalar için kurumsal mağaza ve premium dosya seçenekleriyle</p>
+        <div class="cta">
+          <a class="btn primary" href="#katalog">Kataloğa göz at</a>
+          <a class="btn ghost" href="#kurumsal">Kurumsal mağaza</a>
+        </div>
+      </div>
+
+      <figure class="drawing" style="margin:0">
+        <svg viewBox="0 0 400 400" role="img" aria-label="Flanşın teknik çizimi: dış çap, cıvata dairesi ve altı adet delik">
+          <g fill="none" stroke="#8fd3e8" stroke-width="1.5">
+            <circle cx="200" cy="200" r="130"/>
+            <circle cx="200" cy="200" r="48"/>
+            <circle cx="200" cy="200" r="64" stroke-opacity=".5" stroke-width="1"/>
+            <g id="holes"></g>
+          </g>
+          <g stroke="#8b96a3" stroke-width="1" stroke-dasharray="14 4 3 4" fill="none" class="dash">
+            <line x1="40" y1="200" x2="360" y2="200"/>
+            <line x1="200" y1="40" x2="200" y2="360"/>
+            <circle cx="200" cy="200" r="98"/>
+          </g>
+          <g stroke="#8b96a3" stroke-width="1" fill="none">
+            <line x1="70" y1="354" x2="330" y2="354"/>
+            <line x1="70" y1="346" x2="70" y2="362"/>
+            <line x1="330" y1="346" x2="330" y2="362"/>
+            <line x1="70" y1="330" x2="70" y2="350" stroke-opacity=".5"/>
+            <line x1="330" y1="330" x2="330" y2="350" stroke-opacity=".5"/>
+          </g>
+          <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#8b96a3">
+            <rect x="170" y="346" width="60" height="16" fill="#0d0f12" stroke="none"/>
+            <text x="200" y="358" text-anchor="middle">Ø 260</text>
+            <text x="304" y="107">Ø 196</text>
+            <text x="246" y="176">Ø 96</text>
+            <text x="14" y="388">FLANŞ · ÖRNEK ÇİZİM</text>
+          </g>
+        </svg>
+        <figcaption><span>Parametrik model</span><span>STEP · IGES · DWG</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="formats">
+      <span class="lbl">Dosya formatları</span>
+      <strong>STEP</strong><strong>IGES</strong><strong>SLDPRT</strong><strong>DWG</strong><strong>DXF</strong><strong>STL</strong>
+    </div>
+
+    <section id="katalog">
+      <div class="head">
+        <div>
+          <h2>Katalog</h2>
+          <p class="lead">Kategoriyi seç, ilgili modelleri aşağıda gör. Kategoriler ve modeller örnek içeriktir.</p>
+        </div>
+      </div>
+
+      <div class="cats" role="group" aria-label="Kategoriler">
+        <button class="cat" type="button" data-c="baglanti" aria-pressed="false">
+          <span class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="22,8 42,8 52,20 42,32 22,32 12,20"/><rect x="26" y="32" width="12" height="24"/><path d="M26 38h12M26 44h12M26 50h12"/></svg></span>
+          <span class="nm">Bağlantı Elemanları</span>
+        </button>
+        <button class="cat" type="button" data-c="flans" aria-pressed="false">
+          <span class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="17" stroke-opacity=".45"/><circle cx="32" cy="10.5" r="3"/><circle cx="50.6" cy="21.2" r="3"/><circle cx="50.6" cy="42.8" r="3"/><circle cx="32" cy="53.5" r="3"/><circle cx="13.4" cy="42.8" r="3"/><circle cx="13.4" cy="21.2" r="3"/></svg></span>
+          <span class="nm">Flanşlar ve Borular</span>
+        </button>
+        <button class="cat" type="button" data-c="rulman" aria-pressed="false">
+          <span class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="11"/><circle cx="32" cy="13.5" r="3.5"/><circle cx="48" cy="22.7" r="3.5"/><circle cx="48" cy="41.3" r="3.5"/><circle cx="32" cy="50.5" r="3.5"/><circle cx="16" cy="41.3" r="3.5"/><circle cx="16" cy="22.7" r="3.5"/></svg></span>
+          <span class="nm">Rulmanlar ve Yataklar</span>
+        </button>
+        <button class="cat" type="button" data-c="disli" aria-pressed="false">
+          <span class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25" stroke-width="5" stroke-dasharray="6.5 6.1"/><circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="7"/></svg></span>
+          <span class="nm">Dişliler ve Güç Aktarımı</span>
+        </button>
+        <button class="cat" type="button" data-c="profil" aria-pressed="false">
+          <span class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="12" width="40" height="40" rx="2"/><rect x="24" y="24" width="16" height="16"/><path d="M32 12v12M32 40v12M12 32h12M40 32h12"/><circle cx="32" cy="32" r="3.5"/></svg></span>
+          <span class="nm">Alüminyum Profiller</span>
+        </button>
+        <button class="cat" type="button" data-c="hidrolik" aria-pressed="false">
+          <span class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="22" width="34" height="20" rx="2"/><path d="M26 22v20"/><rect x="46" y="29" width="14" height="6"/><circle cx="7" cy="32" r="3"/><path d="M10 32h2"/></svg></span>
+          <span class="nm">Hidrolik ve Pnömatik</span>
+        </button>
+        <button class="cat" type="button" data-c="filtre" aria-pressed="false">
+          <span class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="14" width="28" height="38" rx="4"/><rect x="22" y="8" width="20" height="6"/><rect x="22" y="52" width="20" height="4"/><path d="M25 22v24M32 22v24M39 22v24"/></svg></span>
+          <span class="nm">Filtreler ve Separatörler</span>
+        </button>
+        <button class="cat" type="button" data-c="motor" aria-pressed="false">
+          <span class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="34" height="24" rx="3"/><path d="M16 20v24M24 20v24M32 20v24"/><rect x="42" y="24" width="6" height="16"/><path d="M48 32h10M12 44v6h26v-6"/></svg></span>
+          <span class="nm">Motorlar ve Redüktörler</span>
+        </button>
+      </div>
+
+      <h3 class="sub-h" id="modeller">Modeller</h3>
+      <p class="note" id="state" style="margin:0 0 20px">Tüm kategoriler gösteriliyor.</p>
+      <div class="filters" role="group" aria-label="Erişim filtresi">
+        <button class="chip" type="button" data-f="all" aria-pressed="true">Tümü</button>
+        <button class="chip" type="button" data-f="free" aria-pressed="false">Ücretsiz</button>
+        <button class="chip" type="button" data-f="prem" aria-pressed="false">Premium</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Parça</th><th>Standart</th><th>Formatlar</th><th>Erişim</th></tr></thead>
+          <tbody id="rows">
+            <tr data-a="free" data-c="baglanti"><td>Altıgen somun M12</td><td class="mono">DIN 934</td><td class="mono">STEP · IGES · STL</td><td><span class="tag free">Ücretsiz</span></td></tr>
+            <tr data-a="free" data-c="baglanti"><td>Silindirik başlı cıvata M8</td><td class="mono">ISO 4762</td><td class="mono">STEP · SLDPRT</td><td><span class="tag free">Ücretsiz</span></td></tr>
+            <tr data-a="prem" data-c="flans"><td>Boyunlu flanş DN100 PN16</td><td class="mono">EN 1092-1</td><td class="mono">STEP · DWG · DXF</td><td><span class="tag prem">Premium</span></td></tr>
+            <tr data-a="prem" data-c="rulman"><td>Yataklı rulman ünitesi UCP208</td><td class="mono">ISO 3228</td><td class="mono">STEP · SLDPRT</td><td><span class="tag prem">Premium</span></td></tr>
+            <tr data-a="prem" data-c="disli"><td>Düz dişli, modül 2, Z=40</td><td class="mono">DIN 867</td><td class="mono">STEP · IGES</td><td><span class="tag prem">Premium</span></td></tr>
+            <tr data-a="free" data-c="profil"><td>Alüminyum profil 40×40 (T-slot)</td><td class="mono">Firma standardı</td><td class="mono">STEP · DXF</td><td><span class="tag free">Ücretsiz</span></td></tr>
+            <tr data-a="prem" data-c="hidrolik"><td>Hidrolik silindir Ø63</td><td class="mono">ISO 6020-2</td><td class="mono">STEP · IGES</td><td><span class="tag prem">Premium</span></td></tr>
+            <tr data-a="free" data-c="filtre"><td>Hat tipi hidrolik filtre gövdesi</td><td class="mono">Firma standardı</td><td class="mono">STEP · STL</td><td><span class="tag free">Ücretsiz</span></td></tr>
+            <tr data-a="prem" data-c="motor"><td>Trifaze asenkron motor 90S</td><td class="mono">IEC 60072-1</td><td class="mono">STEP · SLDPRT</td><td><span class="tag prem">Premium</span></td></tr>
+            <tr id="none" hidden><td colspan="4" class="empty">Bu seçimle eşleşen örnek model yok.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Örnek liste. Gerçek katalog yayına alınınca bu bölüm firmaların modelleriyle dolacak.</p>
+    </section>
+
+    <section id="kurumsal">
+      <h2>Firmalar için iki seçenek</h2>
+      <p class="lead">Modellerinizi yayınlayın ya da ekibinizin ihtiyacı olan dosyalara tek yerden ulaşın.</p>
+      <div class="plans">
+        <article class="plan">
+          <h3>Kurumsal mağaza</h3>
+          <p>Firmanıza ait ürün modellerini mühendislerin ulaşacağı şekilde yayınlayın.</p>
+          <ul>
+            <li>Firma sayfası ve ürün gruplarına göre düzenlenmiş katalog</li>
+            <li>Yayına almadan önce onay süreci</li>
+            <li>Modellere ücretsiz veya premium erişim belirleme</li>
+            <li>Güncel revizyonu tek noktadan yönetme</li>
+          </ul>
+          <a class="btn ghost" href="#iletisim">Firmamı ekle</a>
+        </article>
+        <article class="plan hl" id="premium">
+          <h3>Premium dosyalar</h3>
+          <p>Detaylı ve parametrik modellere, ekipçe indirme düzeniyle ulaşın.</p>
+          <ul>
+            <li>Detaylı geometri ve montaja hazır modeller</li>
+            <li>Birden fazla CAD formatında indirme</li>
+            <li>Toplu indirme ve ekip erişimi</li>
+            <li>Standart revizyonlarında güncel dosya</li>
+          </ul>
+          <a class="btn primary" href="#iletisim">Premium erişim iste</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="iletisim">
+      <h2>İletişim</h2>
+      <p class="lead">Firmanızı eklemek veya kurumsal erişim açmak için yazın.</p>
+      <dl class="contact">
+        <div><dt>E-posta</dt><dd>iletisim@cadpazari.com</dd></div>
+        <div><dt>Telefon</dt><dd>Ali Rıza MADENOĞLU: +90 541 464 52 18 <br>Necati ÇEVİK: +90 501 103 14 29</dd></div>
+        <div><dt>Adres</dt><dd>Trakya Ün. Mühendislik Fakultesi, Ahmet Karadeniz Yerleşkesi, Trakya Üniversitesi, 22020 Merkez/Edirne Merkez/Edirne</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 CADPazarı</span>
+    <span>Onaylı CAD modelleri ve mühendislik dosyaları</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // cıvata delikleri: 6 adet, r=98 çemberi üzerinde
+  var g = document.getElementById("holes");
+  var ns = "http://www.w3.org/2000/svg";
+  for (var i = 0; i < 6; i++) {
+    var a = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+    var c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", (200 + 98 * Math.cos(a)).toFixed(2));
+    c.setAttribute("cy", (200 + 98 * Math.sin(a)).toFixed(2));
+    c.setAttribute("r", "11");
+    g.appendChild(c);
+  }
+
+  // katalog filtresi
+  var chips = document.querySelectorAll(".chip");
+  var cats = document.querySelectorAll(".cat");
+  var rows = document.querySelectorAll("#rows tr[data-a]");
+  var none = document.getElementById("none");
+  var state = document.getElementById("state");
+  var curCat = "all", curAcc = "all";
+
+  function apply() {
+    var shown = 0;
+    rows.forEach(function (r) {
+      var ok = (curCat === "all" || r.getAttribute("data-c") === curCat) &&
+               (curAcc === "all" || r.getAttribute("data-a") === curAcc);
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    none.hidden = shown > 0;
+    var name = "Tüm kategoriler";
+    cats.forEach(function (c) {
+      c.setAttribute("aria-pressed", c.getAttribute("data-c") === curCat ? "true" : "false");
+      if (c.getAttribute("data-c") === curCat) name = c.querySelector(".nm").textContent;
+    });
+    state.textContent = name + " gösteriliyor.";
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      curAcc = chip.getAttribute("data-f");
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+      apply();
+    });
+  });
+
+  cats.forEach(function (cat) {
+    cat.addEventListener("click", function () {
+      var c = cat.getAttribute("data-c");
+      curCat = curCat === c ? "all" : c;
+      apply();
+      if (curCat !== "all") {
+        var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.getElementById("modeller").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
